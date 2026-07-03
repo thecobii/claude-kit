@@ -1,26 +1,42 @@
-# Global Rules (example - the claude-kit lean entrypoint)
+# CLAUDE.md (example project template)
 
-> Your `CLAUDE.md` is the ONE file loaded every session, so keep it lean: a top rule, a terse
-> summary, and links to the rule slices. Detail lives in the slices - this file just orients the
-> agent and points at them. Copy this, fill the PRIVATE block, keep or trim the rest.
+> The one file loaded every session - keep it lean and concrete. Orient the agent, then link out.
+> Copy this, fill each block for your project, delete what doesn't apply.
 
-<!-- PRIVATE - YOUR personal stuff: name, persona/working style, your data + infra specifics,
-     your own house rules and values. This block is yours - keep it out of any shared/public copy.
-     Anything you don't want leaving your machine goes here, and stays here. -->
-(your personal rules go here)
-<!-- /PRIVATE -->
+**IMPORTANT: read `AGENTS.md` first** for the workspace map, then the rule slices below on demand.
 
-**HARDEST-RULE: reply short - a few sentences, plain language. Don't over-explain; I'll ask for depth.**
+## What this is
+One or two lines: what the project does, its stack, who uses it.
 
-Default terse: result first, no preamble or postamble, no narrating tools, fragments fine. Long-form
-only when briefing other agents or when asked. Regular hyphens (-), never em dashes.
+## Commands
 
-Code: minimal + DRY, surgical, reuse over rewrite, comments default none.
+| Task    | Command         |
+| ------- | --------------- |
+| Install | `<your cmd>`    |
+| Dev     | `<your cmd>`    |
+| Test    | `<your cmd>`    |
+| Lint    | `<your cmd>`    |
+| Build   | `<your cmd>`    |
 
-When a task needs the detail, read the matching slice (don't load them all up front):
+## Architecture
+Where things live and how they fit - the map a newcomer needs:
+- `src/<area>/` - what it holds
+- `<entry point>` - boot/bootstrap
+- data flows from X -> Y -> Z
+
+## Never
+- Commit secrets or `.env` files.
+- Push to a protected branch without sign-off.
+- Bypass hooks (`--no-verify`), or weaken/skip a test to go green.
+- Edit generated files (list them) - regenerate instead.
+
+## Gotchas
+- The non-obvious traps: a service that must run first, a flaky test, an env var everything depends on.
+
+## Rule slices (read on demand, don't load up front)
 - @.claude-kit/rules/communication.md - terse replies, decisions-as-table, ETAs, writing style
-- @.claude-kit/rules/coding.md - think-first, simplicity, surgical, DRY, minimal surface, visual proof, design boundary
+- @.claude-kit/rules/coding.md - think-first, simplicity, surgical, DRY, minimal surface, visual proof
 - @.claude-kit/rules/context.md - resume-ready docs + snapshot-when-large
 - @.claude-kit/rules/values.md - privacy, quality bar, show-don't-tell, keep-VCS-current
-- @.claude-kit/rules/security.md - secrets, untrusted-content / prompt-injection, no exfil
+- @.claude-kit/rules/security.md - secrets, prompt-injection, no exfil
 - @.claude-kit/rules/workflow.md - act-vs-ask (Always/Ask/Never), git hygiene, verification
