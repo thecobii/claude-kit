@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # map-repo.sh - generate/refresh an AGENTS.md workspace map for a repo or workspace,
-# SCOPED to the parts you actually own (git history), with the HAND block seeded from
-# your matching Claude Code skills. Portable: bash + git + coreutils, ZERO install.
+# SCOPED to the parts you actually own (git history). Portable: bash + git + coreutils, ZERO install.
 #
 #   map-repo.sh [DIR]      (re)write DIR/AGENTS.md            (default DIR = .)
 #   map-repo.sh --check    exit 1 if AGENTS.md is stale       (CI / pre-commit gate)
@@ -59,28 +58,25 @@ purpose_of() {
 units=()
 for d in */; do d="${d%/}"; skip_dir "$d" && continue; is_proj "$d" && units+=("$d"); done
 
-# --- HAND: preserve an existing block, else seed from matching skills, else stub ---
+# --- HAND: preserve an existing block, else a stub ---
 inner_hand() { [ -f AGENTS.md ] && awk '/<!-- HAND/{f=1;next} /<!-- \/HAND/{f=0} f{print}' AGENTS.md; }
-seed_from_skills() {
-  local s desc base
+# Only names, only on screen: skills can be private and AGENTS.md gets committed.
+hint_skills() {
+  local s sd names=""
   for sd in "${SKILL_DIRS[@]}"; do [ -d "$sd" ] || continue
-    for s in "$sd"/*/SKILL.md "$sd"/*.md; do [ -f "$s" ] || continue
-      grep -qiw "$NAME" "$s" 2>/dev/null || continue
-      base="$(basename "$(dirname "$s")")"; [ "$base" = "skills" ] && base="$(basename "$s" .md)"
-      desc="$(sed -n 's/^description:[[:space:]]*//p' "$s" | head -1 | cut -c1-140)"
-      [ -z "$desc" ] && desc="$(grep -m1 -E '^[A-Za-z*#]' "$s" 2>/dev/null | sed 's/^#* *//; s/\*//g' | cut -c1-140)"
-      echo "- Skill \`$base\`: $desc"
+    for s in "$sd"/*/SKILL.md; do [ -f "$s" ] || continue
+      grep -qiw -- "$NAME" "$s" 2>/dev/null && names="$names $(basename "$(dirname "$s")")"
     done
   done
+  [ -n "$names" ] && echo "map-repo: these skills mention $NAME and may help to fill the HAND block:$names" >&2
 }
 hand_block() {
   echo "<!-- HAND (facts a scan can't infer; edit by hand) -->"
   local eh; eh="$(inner_hand)"
   if [ -n "$eh" ]; then printf '%s\n' "$eh"
   else
-    local seeded; seeded="$(seed_from_skills)"
-    if [ -n "$seeded" ]; then echo "- _Seeded from your skills - edit/expand:_"; printf '%s\n' "$seeded"
-    else echo "- TODO: what this repo/workspace is, where YOUR part lives, the key entry points."; fi
+    hint_skills
+    echo "- TODO: what this repo/workspace is, where YOUR part lives, the key entry points."
   fi
   echo "<!-- /HAND -->"
 }

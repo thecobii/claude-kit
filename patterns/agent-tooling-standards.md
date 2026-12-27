@@ -91,5 +91,5 @@ matches).*
 ---
 
 These three are dependency-free principles (or global agent tooling), safe to require on every
-project. Project-specific mechanisms (a generated workspace map, a boot-brief digest) live with
-the workspace that needs them - see `workspace-map-playbook.md` and `boot-brief.md`.
+project. A generated workspace map lives with
+the workspace that needs it - see `workspace-map-playbook.md`.

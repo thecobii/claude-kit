@@ -1,0 +1,12 @@
+{
+  "name": "thecobii",
+  "owner": { "name": "thecobii" },
+  "metadata": { "description": "Rules and skills for Claude Code, with a doctor that checks your own setup." },
+  "plugins": [
+    {
+      "name": "instruction-kit",
+      "source": "./",
+      "description": "Six skills: check your Claude setup, vet and share skills, adopt the rules, map a repo, work a decision through, check a change against your rules."
+    }
+  ]
+}

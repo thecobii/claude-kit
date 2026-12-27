@@ -1,0 +1,27 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test
+      - run: node scripts/check-private.mjs
+      - name: every skill passes its own check
+        shell: bash
+        run: node scripts/check-skills.mjs
+      - name: shell scripts parse
+        shell: bash
+        run: bash -n hooks/inject-workspace-map.sh && bash -n skills/map-repo/scripts/map-repo.sh

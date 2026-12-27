@@ -1,4 +1,3 @@
-# Local-only scrub map for claude-kit-maintain - holds real names/infra, NEVER commit
+# The list of private words, never public
 .kit-scrub.local.json
-# Adopter lockfiles (per-target, not part of the kit)
-.claude-kit.lock
+node_modules/

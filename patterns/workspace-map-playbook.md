@@ -272,12 +272,23 @@ writeFileSync(OUT, body); console.log(`[OK] wrote AGENTS.md (${rows.length} repo
 
 ---
 
+## 8. One-paragraph summary (for a busy reviewer)
+
+Put a single `AGENTS.md` at the workspace root with a tiny hand-authored facts block (auth/UI/
+deploy ownership) and a disk-generated repo table (purpose/version/stack/has-doc). Regenerate the
+table with a small script; enforce freshness with a `--check` mode wired into pre-commit/CI so it
+can never go stale. Tell the agent to read it first. Measured result vs no map: ~67% fewer
+exploration calls and the only fully-correct answers. Don't auto-write the prose, don't build an
+index server, don't go symbol-level - lean router, mechanically kept honest.
+
+---
+
 ## 9. Active injection, ownership scoping, and the skill (the install-free path)
 
 Sections 1-8 cover the *file* + a Node generator. This section adds the three things that make it
 actually fire for the *main* agent, work in *partial-ownership* repos, and ship install-free. The
-kit ships runnable versions: `scripts/map-repo.sh`, `hooks/inject-workspace-map.{sh,ps1}`, and the
-`claude-kit-map-repo` skill. All are **bash + git, zero `npm install`** (runs on macOS + Windows
+kit ships runnable versions: `skills/map-repo/scripts/map-repo.sh`, `hooks/inject-workspace-map.{sh,ps1}`, and the
+`map-repo` skill. All are **bash + git, zero `npm install`** (runs on macOS + Windows
 Git Bash) - important where corporate policy forbids installing dependencies.
 
 ### 9.1 Inject the map (the reader) - the fix for "the agent skips it"
@@ -303,9 +314,8 @@ detail at once.
 A blind full-repo scan is wrong when you own only *part* of a repo. `map-repo.sh` derives your
 scope from **git history** (`git log --author=you` -> the top-level dirs you've actually committed
 to) and scopes the GEN table to those, marking a `Yours` column. The HAND block (the facts a scan
-can't infer) is **seeded from your skills** - any skill whose `description` names the repo is
-matched (the description *is* the registry; no per-repo config). `--full` overrides; no git history
-+ no matching skill -> a `TODO` stub, never a blind guess.
+can't infer) starts as a TODO. The script names skills that mention the repo on screen, never in the
+file: skills can be private, and the map gets committed. `--full` overrides the scope.
 
 ### 9.4 Skills link into the map (don't duplicate)
 Once a repo's facts live in `AGENTS.md`, a skill that used to embed "service X is in /foo, configs
@@ -313,16 +323,5 @@ in /bar" should be **trimmed to link** ("layout: see `AGENTS.md`") and keep only
 workflow. One source of truth, no drift between skill-prose and reality, shorter skills.
 
 ### 9.5 Reader vs writer - keep them separate
-The inject hook is the *only reader*; `map-repo.sh` / `claude-kit-map-repo` is the *only writer*.
+The inject hook is the *only reader*; `map-repo.sh` / `map-repo` is the *only writer*.
 Don't have skills self-write maps or hooks generate them blind - one writer, one reader, one file.
-
----
-
-## 8. One-paragraph summary (for a busy reviewer)
-
-Put a single `AGENTS.md` at the workspace root with a tiny hand-authored facts block (auth/UI/
-deploy ownership) and a disk-generated repo table (purpose/version/stack/has-doc). Regenerate the
-table with a small script; enforce freshness with a `--check` mode wired into pre-commit/CI so it
-can never go stale. Tell the agent to read it first. Measured result vs no map: ~67% fewer
-exploration calls and the only fully-correct answers. Don't auto-write the prose, don't build an
-index server, don't go symbol-level - lean router, mechanically kept honest.

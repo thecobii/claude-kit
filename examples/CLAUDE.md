@@ -3,7 +3,7 @@
 > The one file loaded every session - keep it lean and concrete. Orient the agent, then link out.
 > Copy this, fill each block for your project, delete what doesn't apply.
 
-**IMPORTANT: read `AGENTS.md` first** for the workspace map, then the rule slices below on demand.
+Where things live: `AGENTS.md`.
 
 ## What this is
 One or two lines: what the project does, its stack, who uses it.
@@ -33,10 +33,7 @@ Where things live and how they fit - the map a newcomer needs:
 ## Gotchas
 - The non-obvious traps: a service that must run first, a flaky test, an env var everything depends on.
 
-## Rule slices (read on demand, don't load up front)
-- @.claude-kit/rules/communication.md - terse replies, decisions-as-table, ETAs, writing style
-- @.claude-kit/rules/coding.md - think-first, simplicity, surgical, DRY, minimal surface, visual proof
-- @.claude-kit/rules/context.md - resume-ready docs + snapshot-when-large
-- @.claude-kit/rules/values.md - privacy, quality bar, show-don't-tell, keep-VCS-current
-- @.claude-kit/rules/security.md - secrets, prompt-injection, no exfil
-- @.claude-kit/rules/workflow.md - act-vs-ask (Always/Ask/Never), git hygiene, verification
+## More detail
+Name the file and when it matters. A plain path is read when needed; an `@path` import loads in every session.
+- `docs/deploy.md` - before a deploy
+- `docs/auth.md` - before touching login or permissions
