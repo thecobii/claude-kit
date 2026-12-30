@@ -119,5 +119,7 @@ if [ "$CHECK" = 1 ]; then
   if [ "$cur" = "$(render)" ]; then echo "[OK] AGENTS.md current"; exit 0
   else echo "[DRIFT] AGENTS.md stale - run: map-repo.sh" >&2; exit 1; fi
 fi
-render > AGENTS.md
+# Render first: "render > AGENTS.md" empties the file before the HAND block is read from it.
+map="$(render)"
+printf '%s\n' "$map" > AGENTS.md
 echo "[OK] wrote $ROOT/AGENTS.md (units: ${#units[@]}, owned-filter: $([ -n "$owned" ] && echo on || echo off))"
