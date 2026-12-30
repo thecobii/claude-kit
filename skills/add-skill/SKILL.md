@@ -35,4 +35,4 @@ node skills.mjs add <folder> --repo <repo>/skills      # checks, then copies, ne
 
 ## A computer that is missing skills
 
-Clone the repo there and run `status`. `only here` are skills the repo lacks, `different` needs a look at both versions; settle those first. Then `node skills.mjs link` links what is missing and leaves everything else alone.
+Clone the repo there and run `status`. `only here` are skills the repo lacks, `different` needs a look at both versions; settle those first. Then `node skills.mjs link` links what is missing and leaves everything else alone. `link <name> <name>` links only those, for when some skills need one computer's folders or tokens.

@@ -84,6 +84,13 @@ test('an existing skill is never overwritten', () => {
   assert.equal(fingerprint(path.join(repo, 'game-review')), before);
 });
 
+test('link takes only the named skills when names are given', () => {
+  const { live, repo } = place({ 'repo/one/SKILL.md': skillText('one'), 'repo/two/SKILL.md': skillText('two') });
+  assert.deepEqual(link(live, repo, ['two']), ['two']);
+  assert.equal(fs.existsSync(path.join(live, 'one')), false);
+  assert.deepEqual(link(live, repo), ['one']);
+});
+
 test('links to other places are stopped', () => {
   const { live, repo } = place({ 'live/game-review/SKILL.md': skillText('game-review'), 'elsewhere/private.txt': 'x' });
   fs.symlinkSync(path.join(path.dirname(live), 'elsewhere'), path.join(live, 'game-review/data'), 'junction');

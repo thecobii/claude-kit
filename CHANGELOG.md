@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0 - 30.12.2026
+
+- **New:** `patterns/agent-teams.md`, what weeks of running several agents on one project taught.
+- **New:** `skills.mjs link <name> <name>` in `add-skill` links only the skills you name. Useful when some of them belong to one computer.
+- **Changed:** `workflow.md` says how to work unattended, and that a mistake that came back needs a guard.
+
 ## 2.0.0 - 27.12.2026
 
 Reworked for current Claude models.

@@ -12,6 +12,12 @@
 
 When unsure which tier an action is in, treat it as Ask-first.
 
+## Long or unattended work
+- A question that can still be answered later doesn't stop the run. Pick what fits the docs, go on, and name the
+  choice in the next update. The Ask-first list still holds.
+- Look at a background job within a minute of starting it, and check separately that it is still alive.
+- Say what you skipped, delayed or could not do, and why. The same goes for helper agents.
+
 ## Git & commit hygiene
 - Work on a branch off the default branch for anything non-trivial; don't develop straight on a
   shared/protected branch.
@@ -24,4 +30,5 @@ When unsure which tier an action is in, treat it as Ask-first.
 ## Verification discipline
 - Run existing tests before claiming done; a change isn't done because it compiles.
 - Fix the code to pass the test - never the test to pass the code. Add a test for a bug you fix.
+- A mistake that came back needs a guard (a test, a check, a hook), not another written reminder.
 - Report honestly: if tests fail or a step was skipped, say so with the output - a skip is not a pass.

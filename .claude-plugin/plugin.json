@@ -1,6 +1,6 @@
 {
   "name": "instruction-kit",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Rules and skills that keep Claude Code clear, safe and lean, with a doctor that checks your own setup.",
   "author": { "name": "thecobii", "url": "https://github.com/thecobii" },
   "homepage": "https://github.com/thecobii/claude-kit",

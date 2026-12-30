@@ -3,7 +3,7 @@
 //   node skills.mjs status            what is where
 //   node skills.mjs check <folder>    is this skill fit for the repo? reads only
 //   node skills.mjs add <folder>      the same check, then copies it into the repo
-//   node skills.mjs link              gives this PC the repo skills it is missing
+//   node skills.mjs link [names]      gives this PC the repo skills it is missing, or only the named ones
 // The repo is the one this file lives in. Another one: --repo <its skills folder>
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -149,9 +149,9 @@ export function status(live, repo) {
   });
 }
 
-export function link(live, repo) {
+export function link(live, repo, only = []) {
   fs.mkdirSync(live, { recursive: true });
-  const missing = status(live, repo).filter((s) => s.state === 'missing');
+  const missing = status(live, repo).filter((s) => s.state === 'missing' && (!only.length || only.includes(s.name)));
   for (const { name } of missing) fs.symlinkSync(path.join(repo, name), path.join(live, name), 'junction');
   return missing.map((s) => s.name);
 }
@@ -184,6 +184,7 @@ function main() {
   const repo = other ? path.resolve(other) : own;
   const live = path.join(process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude'), 'skills');
   const [command = 'status', given] = args;
+  const chosen = args.slice(1);
   const folder = given && (fs.existsSync(given) ? path.resolve(given) : path.join(live, given));
 
   if (command === 'status') {
@@ -202,12 +203,18 @@ function main() {
     if (result.added) console.log(`\nCopied to ${result.target}. Nothing is committed yet.`);
     process.exitCode = result.added ? 0 : 1;
   } else if (command === 'link') {
-    const names = link(live, repo);
+    const unknown = chosen.filter((n) => !skillsIn(repo).includes(n));
+    if (unknown.length) {
+      console.log(`Not in the repo: ${unknown.join(', ')}. Nothing was linked.`);
+      process.exitCode = 1;
+      return;
+    }
+    const names = link(live, repo, chosen);
     console.log(names.length ? `Linked: ${names.join(', ')}` : 'Nothing was missing.');
     const rest = status(live, repo).filter((s) => !['linked'].includes(s.state));
     if (rest.length) console.log(`Left alone: ${rest.map((s) => `${s.name} (${s.state})`).join(', ')}`);
   } else {
-    console.log('Use: status | check <folder> | add <folder> | link');
+    console.log('Use: status | check <folder> | add <folder> | link [names]');
     process.exitCode = 2;
   }
 }
