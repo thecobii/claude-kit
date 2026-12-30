@@ -19,4 +19,4 @@ It lists the folders the person has committed to (`--full` lists all) and leaves
 - For several repos that belong together, run it in the folder above them.
 - Facts that now stand in the map can go from skills and docs that repeated them.
 
-The hook in `hooks/` puts the map into every session. How and why: `patterns/workspace-map-playbook.md`.
+Claude Code loads `AGENTS.md` by itself while the project has no `CLAUDE.md`. If there is one, it needs the line `@AGENTS.md`. More: `patterns/workspace-map-playbook.md`.

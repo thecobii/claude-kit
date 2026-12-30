@@ -24,4 +24,4 @@ jobs:
         run: node scripts/check-skills.mjs
       - name: shell scripts parse
         shell: bash
-        run: bash -n hooks/inject-workspace-map.sh && bash -n skills/map-repo/scripts/map-repo.sh
+        run: bash -n skills/map-repo/scripts/map-repo.sh

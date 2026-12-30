@@ -1,6 +1,6 @@
 # Workspace map
 
-One `AGENTS.md` at the root that says what exists and where, so a new session does not search for it again. The `map-repo` skill writes it, a hook loads it, and [this example](../examples/AGENTS.md) shows a finished one.
+One `AGENTS.md` at the root that says what exists and where, so a new session does not search for it again. The `map-repo` skill writes it, Claude Code loads it, and [this example](../examples/AGENTS.md) shows a finished one.
 
 ## Why
 
@@ -33,7 +33,9 @@ Keep the whole file near 1,000 tokens. It says what and where; the details stay 
 
 ## Getting it read
 
-"Read `AGENTS.md` first" in a rule is often skipped. The [hook](../hooks) prints the map at the start of each session, so it is simply there. It collects every `AGENTS.md` from the project root down to the current folder.
+Claude Code reads `AGENTS.md` by itself since version 2.1.277, from the current folder and every folder above it. There is one trap: as soon as the project has a `CLAUDE.md`, only that one loads. Then add the line `@AGENTS.md` to it. A sentence such as "read `AGENTS.md` first" is often skipped.
+
+You still have a `SessionStart` hook that prints the map? Remove it, or the map loads twice. `claude-doctor --project` tells you when a map does not load. Details: [Anthropic's docs](https://code.claude.com/docs/en/memory#agents-md).
 
 ## More than one repo
 

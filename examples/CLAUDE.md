@@ -3,7 +3,7 @@
 > The one file loaded every session - keep it lean and concrete. Orient the agent, then link out.
 > Copy this, fill each block for your project, delete what doesn't apply.
 
-Where things live: `AGENTS.md`.
+@AGENTS.md
 
 ## What this is
 One or two lines: what the project does, its stack, who uses it.

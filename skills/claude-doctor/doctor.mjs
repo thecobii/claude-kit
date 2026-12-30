@@ -19,6 +19,7 @@ const LIMITS = {
   shouts: 6,
   diaryLines: 5,
   memoryIndexLines: 200,
+  memoryIndexBytes: 25_000,
   unusedDays: 90,
 };
 const CHARS_PER_TOKEN = 4;
@@ -77,6 +78,18 @@ export function inventory(home, mainFile = path.join(home, 'CLAUDE.md')) {
   return files;
 }
 
+// Claude Code reads AGENTS.md by itself only while the project has no CLAUDE.md.
+export function projectInventory(dir) {
+  const agents = path.join(dir, 'AGENTS.md');
+  const own = ['CLAUDE.md', '.claude/CLAUDE.md', 'CLAUDE.local.md'].map((f) => path.join(dir, f)).filter(isFile);
+  const files = inventory(path.join(dir, '.claude'), path.join(dir, 'CLAUDE.md'));
+  if (!isFile(agents) || own.some((f) => fs.realpathSync(f) === fs.realpathSync(agents))) return { files, findings: [] };
+  if (own.length && !own.some((f) => /(^|\s)@(\.\.?\/)?AGENTS\.md\b/m.test(read(f)))) {
+    return { files, findings: [{ level: 'look', where: 'AGENTS.md', text: 'is not loaded, because a CLAUDE.md is there too. Add the line @AGENTS.md to it' }] };
+  }
+  return { files: [...files, { kind: 'main', name: 'AGENTS.md', file: agents, text: read(agents), meta: null }], findings: [] };
+}
+
 export function alwaysLoaded(files) {
   const rows = [];
   for (const { kind, name, text, meta } of files) {
@@ -126,6 +139,7 @@ export function check(files, { home, repo, usage = {}, now = Date.now() }) {
     if (kind === 'memory') continue;
     if (kind === 'index') {
       if (lines.length > LIMITS.memoryIndexLines) add('look', where, `has ${lines.length} lines, only the first ${LIMITS.memoryIndexLines} load`);
+      else if (Buffer.byteLength(text) > LIMITS.memoryIndexBytes) add('look', where, `is over ${LIMITS.memoryIndexBytes / 1000} KB, the rest does not load`);
       for (const f of list(path.dirname(file))) if (f.endsWith('.md') && f !== 'MEMORY.md' && !text.includes(f)) add('look', where, `does not list ${f}, so Claude never finds it`);
       continue;
     }
@@ -188,16 +202,23 @@ export function report(files, findings) {
 
 function main() {
   const home = process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude');
+  for (const flag of ['--project', '--compare']) {
+    if (process.argv.includes(flag) && !fs.existsSync(valueOf(flag) ?? '')) {
+      console.error(`${flag} needs a folder that exists.`);
+      process.exitCode = 2;
+      return;
+    }
+  }
   const project = valueOf('--project');
   const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
   const copy = valueOf('--compare') ?? path.resolve(here, '../../global');
   const settings = read(path.join(os.homedir(), '.claude.json'));
-  const files = project ? inventory(path.join(project, '.claude'), path.join(project, 'CLAUDE.md')) : inventory(home);
-  const findings = check(files, {
+  const { files, findings: early } = project ? projectInventory(project) : { files: inventory(home), findings: [] };
+  const findings = early.concat(check(files, {
     home,
     repo: !project && fs.existsSync(copy) ? copy : null,
     usage: settings ? JSON.parse(settings).skillUsage : {},
-  });
+  }));
   console.log(process.argv.includes('--json') ? JSON.stringify({ loaded: alwaysLoaded(files), findings }, null, 2) : report(files, findings));
   process.exitCode = findings.some((f) => f.level === 'fix') ? 1 : 0;
 }

@@ -59,7 +59,6 @@ You already have rules? Ask for the `setup` skill instead. They are opinions fro
 - [Agent teams](patterns/agent-teams.md): when many agents on one project pay off, and what went wrong before it worked
 - [Tools for agents](patterns/agent-tooling-standards.md): commands and interfaces an agent uses well
 - [Examples](examples): a lean `CLAUDE.md` and an `AGENTS.md`
-- [Hooks](hooks): put the map into every session. Add the script for your system to `hooks.SessionStart` in your settings
 
 ## Contributing
 

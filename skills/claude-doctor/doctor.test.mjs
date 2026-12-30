@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { alwaysLoaded, check, frontmatter, inventory, report } from './doctor.mjs';
+import { fileURLToPath } from 'node:url';
+import { alwaysLoaded, check, frontmatter, inventory, projectInventory, report } from './doctor.mjs';
 
 function setup(files) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-doctor-'));
@@ -89,4 +91,28 @@ test('a project keeps its CLAUDE.md next to the .claude folder', () => {
 
 test('the report says when there is nothing to fix', () => {
   assert.match(report([], []), /Nothing to fix/);
+});
+
+test('says when a CLAUDE.md keeps AGENTS.md from loading', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doctor-agents-'));
+  const write = (name, text) => fs.writeFileSync(path.join(dir, name), text);
+  const names = () => projectInventory(dir).files.map((f) => f.name);
+
+  write('AGENTS.md', '# Map\n');
+  assert.deepEqual(names(), ['AGENTS.md']);
+  write('CLAUDE.md', 'Where things live: `AGENTS.md`.\n');
+  assert.deepEqual(names(), ['CLAUDE.md']);
+  assert.match(projectInventory(dir).findings[0].text, /is not loaded/);
+  write('CLAUDE.md', '@AGENTS.md\n');
+  assert.deepEqual(names(), ['CLAUDE.md', 'AGENTS.md']);
+  assert.deepEqual(projectInventory(dir).findings, []);
+});
+
+test('a folder that does not exist is an error, not a clean result', () => {
+  const script = fileURLToPath(new URL('./doctor.mjs', import.meta.url));
+  for (const args of [['--project'], ['--project', path.join(os.tmpdir(), 'no-such-folder-here')]]) {
+    const result = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /needs a folder that exists/);
+  }
 });
