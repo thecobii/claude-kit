@@ -35,7 +35,7 @@ What loads all the time costs every session, so move things down this list as fa
 3. A skill: needed for one kind of task. Only its description loads all the time.
 4. A skill's `references/`: needed for some of those tasks.
 
-What must never happen belongs in a permission rule, a hook or a test. Text is a request.
+What must never happen belongs in a permission rule, a hook or a test. Text is a request. [Ready-made ones](../examples/enforce) to copy.
 
 ## Keeping it healthy
 

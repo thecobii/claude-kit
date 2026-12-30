@@ -58,6 +58,7 @@ You already have rules? Ask for the `setup` skill instead. They are opinions fro
 - [Workspace map](patterns/workspace-map-playbook.md): why a small generated map beats searching, with measurements
 - [Agent teams](patterns/agent-teams.md): when many agents on one project pay off, and what went wrong before it worked
 - [Tools for agents](patterns/agent-tooling-standards.md): commands and interfaces an agent uses well
+- [Rules that hold](examples/enforce): ready-made settings that protect secrets and ask before a push, and a check that must pass before Claude can finish
 - [Examples](examples): a lean `CLAUDE.md` and an `AGENTS.md`
 
 ## Contributing
